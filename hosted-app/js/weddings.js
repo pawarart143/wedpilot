@@ -436,7 +436,8 @@
     var rs = S.data.timeline.filter(function (x) { return x.weddingId === w.id; }).sort(function (a, c) { var ea = WP.get('events', a.eventId), ec = WP.get('events', c.eventId); return ((ea && ea.date) || '') < ((ec && ec.date) || '') ? -1 : ((ea && ea.date) || '') > ((ec && ec.date) || '') ? 1 : a.order - c.order; });
     var msgs = S.data.messages.filter(function (x) { return x.weddingId === w.id; }).sort(WP.by('createdAt'));
     var f = WP.finance(w.id);
-    var vend = S.data.bookings.filter(function (b) { return b.weddingId === w.id && b.status !== 'Cancelled'; }).map(function (b) { return WP.get('vendors', b.vendorId); }).filter(Boolean);
+    if (w.portalSummary) { var tot = WP.num(w.budget), act = WP.num(w.portalSummary.actual); f = { total: tot, actual: act, paid: WP.num(w.portalSummary.paid), remaining: tot - act, used: WP.pct(act, tot) }; }
+    var vend = w.portalVendors || S.data.bookings.filter(function (b) { return b.weddingId === w.id && b.status !== 'Cancelled'; }).map(function (b) { return WP.get('vendors', b.vendorId); }).filter(Boolean);
     var isVendor = WP.myRole() === 'Vendor';
     WP.paint(root,
       (!isClient ? '<div class="notice info">You are previewing the client view of this wedding. <a href="#w-' + w.id + '-portal"><b>Back to workspace</b></a></div>' : '') +

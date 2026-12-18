@@ -108,7 +108,7 @@
         await new Promise(function (r) { setTimeout(r, 400 + Math.random() * 600); });
         await queued(col + '/' + id, function () { return ref.set(body); });
       } else {
-        if (e && e.code === 'invalid_argument') S.readOnly = true;
+        if (e && e.code === 'invalid_argument' && !WP.isWP) S.readOnly = true; // WordPress refuses single actions by role; the rest of the app stays usable
         throw new Error(explain(e));
       }
     }
@@ -135,7 +135,7 @@
   /* ---------- activity log (pruned so it never grows without limit) ---------- */
   var ENT = { weddings: 'wedding', tasks: 'task', events: 'event', timeline: 'run-sheet item', vendors: 'vendor', bookings: 'vendor booking', payments: 'payment', expenses: 'expense', guests: 'guest', team: 'team member', documents: 'document', notes: 'note', templates: 'template', approvals: 'approval request', messages: 'message', settings: 'settings' };
   WP.log = function (action, col, id, label, weddingId) {
-    if (!S.db || col === 'activity') return;
+    if (!S.db || col === 'activity' || S.readOnly) return;
     var doc = { action: action, entity: ENT[col] || col, col: col, refId: id, label: String(label || '').slice(0, 140), weddingId: weddingId || null, by: S.me.id || null, byName: WP.myName(), at: Date.now() };
     S.db.collection('activity').doc(WP.uid()).set(doc).catch(function () {});
     var all = S.data.activity;

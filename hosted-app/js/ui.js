@@ -226,7 +226,7 @@
   /* ---------- exports ---------- */
   WP.download = async function (filename, data) {
     if (!S.downloads) {
-      WP.toast('Downloads are not available in this view. Open WedPilot in a browser on claude.ai.', 'bad');
+      WP.toast(WP.t('Downloads are not available in this view. Open WedPilot in a browser on claude.ai.', 'Downloads are not available.'), 'bad');
       return false;
     }
     try { await S.downloads.save({ filename: filename, data: data }); return true; }
@@ -287,12 +287,13 @@
     });
   };
   WP.uploadFile = async function (file) {
-    if (!S.assets) throw new Error('Uploading needs Editor access to WedPilot. Ask the owner to make you an Editor.');
+    if (!S.assets) throw new Error(WP.t('Uploading needs Editor access to WedPilot. Ask the owner to make you an Editor.', 'Your WordPress account cannot upload files.'));
     var r = await S.assets.upload(file);
     return { assetId: r.id, url: r.url || ('/_blob/' + r.id), name: file.name, type: r.contentType || file.type, size: r.sizeBytes || file.size };
   };
   WP.fileUrl = function (a) {
     if (!a) return '';
+    if (a.url && (/^https:\/\//.test(a.url) || (WP.isWP && /^http:\/\//.test(a.url)))) return a.url;
     if (a.assetId) return '/_blob/' + encodeURIComponent(a.assetId);
     return '';
   };

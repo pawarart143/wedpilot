@@ -1,6 +1,8 @@
 /* WedPilot – shared helpers and constants */
 var WP = window.WP = {};
 WP.views = {};
+WP.isWP = !!window.WEDPILOT_WP;
+WP.t = function (claudeText, wpText) { return WP.isWP ? wpText : claudeText; };
 WP.ui = { tasks: {}, dash: { range: 'month' } };
 
 WP.esc = function (v) {

@@ -329,7 +329,7 @@
         { k: 'role', l: 'Role', t: 'select', o: WP.C.roles, blank: false, req: 1 },
         { k: 'active', l: 'Active', t: 'checkbox' }
       ],
-      extraHtml: '<div class="wide"><label class="f"><span>Linked claude.ai account (needed for this person’s role to apply when they open WedPilot)</span></label>' +
+      extraHtml: '<div class="wide"><label class="f"><span>' + WP.t('Linked claude.ai account', 'Linked WordPress user') + ' (needed for this person’s role to apply when they open WedPilot)</span></label>' +
         '<div class="row"><span id="lnkName" class="pill ' + (linked ? 'ok' : '') + '">' + (linked ? 'Linked' : 'Not linked') + '</span>' + (S.user ? '<input type="text" id="lnkQ" placeholder="Search people in your organization" style="flex:1">' : '') + (linked ? '<button type="button" class="btn sm" id="lnkClr">Unlink</button>' : '') + '<button type="button" class="btn sm" id="lnkMe">This is me</button></div><div id="lnkRes" class="chips" style="margin-top:6px"></div><input type="hidden" id="lnkId" value="' + esc(linked || '') + '"></div>',
       onMount: function (md) {
         var setId = function (id, label) { md.body.querySelector('#lnkId').value = id; var n = md.body.querySelector('#lnkName'); n.textContent = id ? 'Linked: ' + label : 'Not linked'; n.className = 'pill ' + (id ? 'ok' : ''); };
@@ -377,7 +377,7 @@
       }).join('') + '</tbody></table></div>' +
       '<div class="card"><h2>Role permissions</h2><p class="small mute">Roles without “See all weddings” only see weddings they are assigned to (Wedding → Team). Clients and vendors only see the client view.</p><div class="scroll"><table class="perm"><thead><tr><th>Permission</th>' + WP.C.roles.map(function (r) { return '<th style="white-space:normal;min-width:80px">' + esc(r) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       Object.keys(WP.PERM_LABELS).map(function (p) { return '<tr><td>' + esc(WP.PERM_LABELS[p]) + '</td>' + WP.C.roles.map(function (r) { return '<td>' + (WP.ROLE_PERMS[r][p] ? '<span style="color:var(--ok)">' + WP.icon('check', 16) + '</span>' : '<span class="mute">–</span>') + '</td>'; }).join('') + '</tr>'; }).join('') +
-      '</tbody></table></div><p class="small mute">To give someone access, share WedPilot with them on claude.ai (Contributor to edit), then add them here and link their account. Role checks run in the app; database-level isolation between companies is part of the Supabase build.</p></div>',
+      '</tbody></table></div><p class="small mute">' + WP.t('To give someone access, share WedPilot with them on claude.ai (Contributor to edit), then add them here and link their account. Role checks run in the app; database-level isolation between companies is part of the Supabase build.', 'To give someone access, create a WordPress user with the WedPilot Team role (staff) or WedPilot Client role (couples), then add them here and link their WordPress user. The server only sends each person the weddings their role allows.') + '</p></div>',
       function (r) {
         var a = r.querySelector('#mAdd'); if (a) a.onclick = function () { memberForm(); };
         r.querySelectorAll('[data-em]').forEach(function (x) { x.onclick = function () { memberForm(WP.get('team', x.dataset.em)); }; });
@@ -409,7 +409,7 @@
     var cnt = function (f) { return all.filter(function (d) { return d.folder === f; }).length; };
     WP.paint(b,
       '<div class="hd" style="margin-bottom:14px"><h2>Documents</h2><div class="row"><button class="btn" id="dFold">New folder</button><button class="btn pri" id="dUp"' + (S.assets ? '' : ' disabled') + '>' + WP.icon('plus') + 'Upload files</button></div></div>' +
-      (!S.assets ? '<div class="notice">Uploading files needs Editor access to WedPilot. Ask the owner to make you an Editor from the Share menu.</div>' : '') +
+      (!S.assets ? '<div class="notice">' + WP.t('Uploading files needs Editor access to WedPilot. Ask the owner to make you an Editor from the Share menu.', 'Your WordPress account cannot upload files.') + '</div>' : '') +
       '<div class="folders"><button class="btn sm ' + (!st.folder ? 'pri' : '') + '" data-f="">All (' + all.length + ')</button>' + folders.map(function (f) { return '<button class="btn sm ' + (st.folder === f ? 'pri' : '') + '" data-f="' + esc(f) + '">' + esc(f) + ' (' + cnt(f) + ')</button>'; }).join('') + '</div>' +
       '<div class="filters"><input type="search" id="dq_' + w.id + '" data-live="1" placeholder="Search files" value="' + esc(st.q) + '"></div>' +
       (list.length ? '<div class="docs-grid">' + list.map(function (d) {

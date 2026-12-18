@@ -35,7 +35,9 @@
     }).join('');
     document.getElementById('orgName').textContent = (S.org && S.org.name) || '';
     var plan = S.org && WP.C.plans.find(function (p) { return p.id === S.org.plan; });
-    document.getElementById('sideFoot').textContent = plan ? plan.name + ' plan' : '';
+    var foot = document.getElementById('sideFoot');
+    foot.textContent = plan ? plan.name + ' plan' : '';
+    if (WP.isWP) foot.innerHTML += (plan ? '<br>' : '') + (S.isOwner || S.canEdit ? '<a href="' + esc(window.WEDPILOT_WP.adminUrl) + '">WP Admin</a> · ' : '') + '<a href="' + esc(window.WEDPILOT_WP.logout) + '">Log out</a>';
     var meEl = document.getElementById('me');
     var nm = WP.myName();
     meEl.innerHTML = S.me.id ? WP.avatar(nm) + '<span class="nm">' + esc(nm) + '<br><span class="mute small" style="font-weight:500">' + esc(WP.myRole()) + '</span></span>' : '';
@@ -81,7 +83,7 @@
     renderNav();
     if (!S.ready) return;
     if (S.noDb) {
-      view.innerHTML = '<div class="card onb"><h1>WedPilot</h1><p>Sign in to claude.ai to open your wedding planning workspace. Your data is stored securely and only people you share WedPilot with can see it.</p></div>';
+      view.innerHTML = '<div class="card onb"><h1>WedPilot</h1><p>' + WP.t('Sign in to claude.ai to open your wedding planning workspace. Your data is stored securely and only people you share WedPilot with can see it.', 'Log in to WordPress with an account that has WedPilot access to open your wedding planning workspace.') + '</p></div>';
       return;
     }
     if (!WP.allLoaded()) {
@@ -301,7 +303,7 @@
       '<div class="card"><h2>Sample data</h2><p class="mute small">Sample weddings, vendors, guests and tasks let you try every feature. They are marked as samples and can be removed in one click without touching your real data.</p><div class="row">' +
       (canSet ? '<button class="btn" id="loadDemo">Add sample data</button><button class="btn danger" id="clearDemo"' + (demoCount ? '' : ' disabled') + '>Remove sample data (' + demoCount + ')</button>' : '') + '</div></div>' +
       '<div class="card"><h2>Data in this workspace</h2><div class="chips">' + counts.map(function (c) { return '<span class="pill">' + esc(c[0]) + ': ' + c[1] + '</span>'; }).join('') + '</div>' +
-      '<p class="small mute">Everything is stored in WedPilot’s shared database and syncs live to everyone on your team. Access follows the sharing settings of this app on claude.ai.</p></div></div>',
+      '<p class="small mute">Everything is stored in WedPilot’s shared database and syncs live to everyone on your team. ' + WP.t('Access follows the sharing settings of this app on claude.ai.', 'Access follows WordPress user roles: WedPilot Team for staff, WedPilot Client for couples.') + '</p></div></div>',
       function (r) {
         var eo = r.querySelector('#editOrg');
         if (eo) eo.onclick = function () {
