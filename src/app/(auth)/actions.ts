@@ -1,4 +1,5 @@
 'use server';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -22,7 +23,9 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
   const p = creds.extend({ full_name: z.string().trim().min(2, 'Enter your name') }).safeParse(values);
   if (!p.success) return { fieldErrors: zodErrors(p.error), values };
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email: p.data.email, password: p.data.password, options: { data: { full_name: p.data.full_name } } });
+  const h = await headers();
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host')}`;
+  const { data, error } = await supabase.auth.signUp({ email: p.data.email, password: p.data.password, options: { data: { full_name: p.data.full_name }, emailRedirectTo: `${origin}/auth/callback` } });
   if (error) return { error: error.message, values };
   if (!data.session) return { ok: true }; // email confirmation required
   redirect('/onboarding');

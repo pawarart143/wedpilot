@@ -9,7 +9,11 @@ This repository holds two things:
 | `src/`, `supabase/` | The multi-tenant SaaS build: Next.js (App Router, TypeScript, Tailwind) on Supabase (Postgres, Auth, Storage, Realtime). Built in phases; see the roadmap below. |
 | `hosted-app/` | The complete working app hosted on claude.ai, a plain HTML/JS single-page app on the platform's shared database. It already has every module and is the functional reference for later phases. |
 
-## Quick start
+## Deploy
+
+Step-by-step guide for Hostinger: [docs/DEPLOY-HOSTINGER.md](docs/DEPLOY-HOSTINGER.md).
+
+## Quick start (local development)
 
 1. Create a Supabase project (or run `supabase start` locally).
 2. Apply the schema and built-in templates:
